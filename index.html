@@ -305,7 +305,7 @@ h2{
         <b>Instagram </b><span>Official MUPY</span>
       </a>
       <a class="link" href="https://pharmacy.mahidol.ac.th/admissions/main.php" target="_blank" rel="noopener">
-        <b>Website</b><span>Fuculty of Pharmacy</span>
+        <b>Website</b><span>Faculty of Pharmacy</span>
       </a>
       <a class="link" href="https://tcas.mahidol.ac.th/" target="_blank" rel="noopener">
         <b>Website</b><span>Mahidol University</span>
@@ -344,11 +344,6 @@ const COL = {
   status: "Status",
   rounds: [
     { title: "Screening",
-      subjects: [
-        { name: "Chemistry", score: "Score R1 chem" },
-        { name: "Biology", score: "Score R1 bio"},
-        { name: "Physics", score: "Score R1 phy" }
-      ],
       total: { score: "Score R1" , pct: "Percentile R1" }
     },
     { title: "Paper based",
@@ -365,16 +360,14 @@ const COL = {
         { name: "Chemistry", score: "Score R3 chem" },
         { name: "Biology", score: "Score R3 bio"},
       ],
-      total: { score: "Score R3", pct: "Percentile R3" }
+      total: { score: "Score R3" }
     },
     { title: "Final",
-      subjects: [
-        { name: "Lab 1", score: "Score Lab 1" },
-        { name: "Lab 2", score: "Score Lab 2" }
-      ],
-       total: { score: "Score Lab", pct: "Percentile Lab" }
+       score: { score: "Score Lab" , sequence: "sequence Lab" }
+      
     }
   ]
+  remark: "คะแนนและเปอร์เซนไทล์ที่ประกาศ มีการปัดทศนิยมเป็น 1 ตำแหน่ง จึงอาจทำให้คะแนนของผู้เข้าร่วมบางท่านเท่ากันได้"
 }
 
 const ROUND_THEME = [
