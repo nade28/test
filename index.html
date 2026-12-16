@@ -264,19 +264,20 @@ h2{
 }
 .round-head small{display:block;font-size:.75em;font-style:italic;letter-spacing:.06em;color:var(--c);opacity:.85}
 .round-head h2{margin:0;color:var(--c)}
-.score{margin:0 auto 10px}
+.score{margin:0 auto 1.2em}
 .score th{background: transparent(in srgb,var(--c) 18%,transparent);color:var(--c);border-bottom:2px solid var(--c)}
 .score td{border-bottom:1px solid color-mix(in srgb,var(--c) 45%,transparent)}
 .score tfoot td{border-top:2px solid var(--c);border-bottom:0}
 
-/* ===== ปุ่ม learn more ===== */
-.learn-wrap{text-align:center;margin:0 0 1.2em}
-.learn{
+/* ===== ข้อความ + ปุ่มลิงก์ไดรฟ์ ===== */
+.drive-wrap{text-align:center;margin:.4em 0 1em;--c:#9a4c32}
+.drive-text{margin:0 0 .5em;font-size:.9em;font-style:italic;color:#6b3a28}
+.drive-btn{
   display:inline-block;padding:.15em 1.1em;font-style:italic;font-size:.9em;letter-spacing:.05em;
   color:var(--c);text-decoration:none;border:1px solid var(--c);border-radius:15px;
   transition:background .2s,color .2s
 }
-.learn:hover{background:var(--c);color:#fff}
+.drive-btn:hover{background:var(--c);color:#fff}
 .ch.soft{animation:chSoft .6s ease forwards}
 @keyframes chSoft{from{opacity:0;transform:translateY(.15em)}to{opacity:1;transform:none}}
 .late.soft{animation:lateSoft .6s ease forwards}
@@ -305,7 +306,7 @@ h2{
         <b>Instagram </b><span>Official MUPY</span>
       </a>
       <a class="link" href="https://pharmacy.mahidol.ac.th/admissions/main.php" target="_blank" rel="noopener">
-        <b>Website</b><span>Fuculty of Pharmacy</span>
+        <b>Website</b><span>Faculty of Pharmacy</span>
       </a>
       <a class="link" href="https://tcas.mahidol.ac.th/" target="_blank" rel="noopener">
         <b>Website</b><span>Mahidol University</span>
@@ -336,18 +337,16 @@ h2{
 
 <script>
 // ===== ตั้งค่า =====
-const CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQTSaIGDWW3Stb2DZE3hglnlQbXkySn74oEOPmXO68fXHugGsVutg9ckJfHUrKWfpYXEhK1Ht8DCBAZ/pub?gid=505430599&single=true&output=csv";
+const CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRUSy6HZe4NzF3pLwPLUCzghfrNB564BoDtax7SCNqE-Y96vztYkNZpPA6KV4r96vsY3db5O6e1-hcL/pub?gid=1766007729&single=true&output=csv";
 
 const COL = {
   id: "Code",
   user: "Name",
+  last: "Lastname",
   status: "Status",
   rounds: [
     { title: "Screening",
       subjects: [
-        { name: "Chemistry", score: "Score R1 chem" },
-        { name: "Biology", score: "Score R1 bio"},
-        { name: "Physics", score: "Score R1 phy" }
       ],
       total: { score: "Score R1" , pct: "Percentile R1" }
     },
@@ -356,7 +355,7 @@ const COL = {
         { name: "Chemistry", score: "Score R2 chem" },
         { name: "Biology", score: "Score R2 bio" },
         { name: "Physics", score: "Score R2 phy"},
-        { name: "Unseen", score: "Score R2 unseen"},
+        { name: "Unseen", score: "Score R2 uns"},
       ],
       total: { score: "Score R2", pct: "Percentile R2" }
     },
@@ -377,11 +376,16 @@ const COL = {
   ]
 }
 
+// ลิงก์ไดรฟ์ที่ปุ่มด้านล่างสุดจะเปิด (แก้ตรงนี้)
+const DRIVE_URL = "https://drive.google.com/";
+const DRIVE_TEXT = "หมายเหตุ* คะแนนและเปอร์เซ็นไทล์ ที่ประกาศมีการปัดทศนิยมเป็น 1 ตำแหน่ง";
+const DRIVE_BTN = "certificate";
+
 const ROUND_THEME = [
-  { c: "#85583f", link: "screening.html" },   // Screening
-  { c: "#556b2f", link: "paperbased.html" },  // Paper based
-  { c: "#3d5a8a", link: "semifinal.html" },   // Semi-final
-  { c: "#7a4a8a", link: "final.html" }        // Final
+  { c: "#85583f" },   // Screening
+  { c: "#556b2f" },  // Paper based
+  { c: "#3d5a8a" },   // Semi-final
+  { c: "#7a4a8a" }        // Final
 ];
 
 const $ = id => document.getElementById(id);
@@ -407,7 +411,7 @@ fetch(CSV_URL)
 const STEPS = [
   () => `<div class="big">Welcome, Mysterious One</div>`,
   () => `<div class="big">Let we know ,<br>WHO ARE YOU ?</div>`,
-  () => `<div class="sentence"> I'm <input id="nameIn" placeholder="name" autocomplete="off"> order <input id="codeIn" placeholder="code" autocomplete="off">,<br> I solemnly swear that <br> I'm an incomparable potioneer.</div><p id="err" class="err" role="alert"></p><button class="btn" id="go">unfold!</button>`
+  () => `<div class="sentence"> I'm <input id="nameIn" placeholder="name" autocomplete="off"><input id="lastIn" placeholder="lastname" autocomplete="off"> order <input id="codeIn" placeholder="code" autocomplete="off">,<br> I solemnly swear that <br> I'm an incomparable potioneer.</div><p id="err" class="err" role="alert"></p><button class="btn" id="go">unfold!</button>`
 ];
 const msg = $("msg");
 
@@ -471,11 +475,12 @@ document.addEventListener("keydown", e => {
 });
 
 function bindForm(){
-  const n = $("nameIn"), c = $("codeIn");
+  const n = $("nameIn"), l = $("lastIn"), c = $("codeIn");
   const grow = (el, min) => el.style.width = Math.max(min, el.value.length + 1) + "ch";
   n.addEventListener("input", () => grow(n, 6));
+  l.addEventListener("input", () => grow(l, 8));
   c.addEventListener("input", () => grow(c, 4));
-  [n, c].forEach(el => el.addEventListener("keydown", e => e.key === "Enter" && check()));
+  [n, l, c].forEach(el => el.addEventListener("keydown", e => e.key === "Enter" && check()));
   $("go").onclick = check;
   n.focus();
 }
@@ -495,10 +500,16 @@ $("backHome").onclick = () => {
 
 function check(){
   const err = $("err");
-  const id = norm($("codeIn").value), name = norm($("nameIn").value);
+  const id = norm($("codeIn").value),
+        name = norm($("nameIn").value),
+        last = norm($("lastIn").value);
   if (failed) { err.textContent = failed; return; }
   if (!ready) { err.textContent = "Loading..."; return; }
-  const p = id && name && rows.find(r => norm(r[COL.id]) === id && norm(r[COL.user]) === name);
+  const p = id && name && last && rows.find(r =>
+    norm(r[COL.id]) === id &&
+    norm(r[COL.user]) === name &&
+    norm(r[COL.last]) === last
+  );
   if (!p) { err.textContent = "Unknown Alchemist !!!"; return; }
   render(p);
 }
@@ -531,9 +542,12 @@ function renderRounds(row) {
           </tbody>
           ${r.total ? `<tfoot><tr><td>Total</td><td>${cell(row, r.total.score)}</td></tr><tr><td>Percentile</td><td>${cell(row, r.total.pct)}</td></tr></tfoot>` : ""}
         </table>
-        <div class="learn-wrap"><a class="learn" href="${t.link}" target="_blank" rel="noopener">Learn more</a></div>
         </div>
       `}).join("")}
+      <div class="drive-wrap">
+        <p class="drive-text">${esc(DRIVE_TEXT)}</p>
+        <a class="drive-btn" href="${esc(DRIVE_URL)}" target="_blank" rel="noopener">${esc(DRIVE_BTN)}</a>
+      </div>
     </div>
   `;
 }
@@ -546,10 +560,10 @@ function render(p){
   const cls = !has(st) ? "wait" : v.includes("ไม่") ? "fail" : (v.includes("ผ่าน") || v.includes("อันดับ")) ? "pass" : "wait";
   $("status").className = "status " + cls;
   $("status").textContent = has(st) ? st : "ไม่พบข้อมูล";
-  $("who").innerHTML = "Name: " + esc(p[COL.user]) + "<br>Code: " + esc(p[COL.id]);
+  $("who").innerHTML = "Name: " + esc(p[COL.user]) +"<br>Lastname:"+esc(p[COL.last])+ "<br>Code: " + esc(p[COL.id]);
   renderRounds(p);
   show("result");
-  animateLetters(document.querySelector("#result main"), { soft: true, max: 30, min: 8, span: 2500, late: "a.learn" });
+  animateLetters(document.querySelector("#result main"), { soft: true, max: 30, min: 8, span: 2500, late: "a.drive-btn" });
 }
 </script>
 </body>
