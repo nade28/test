@@ -278,6 +278,7 @@ h2{
 /* ===== ข้อความ + ปุ่มลิงก์ไดรฟ์ ===== */
 .drive-wrap{text-align:center;margin:.4em 0 1em;--c:#9a4c32}
 .drive-text{margin:0 0 .5em;font-size:.6em;font-style:italic;color:#6b3a28}
+.drive-text{margin:0 0 .5em;font-size:.9em;font-style:italic;color:#6b3a28}
 .drive-btn{
   display:inline-block;padding:.15em 1.1em;font-style:italic;font-size:.9em;letter-spacing:.05em;
   color:var(--c);text-decoration:none;border:1px solid var(--c);border-radius:15px;
@@ -426,6 +427,7 @@ const STEPS = [
   () => `<div class="big">Welcome, Mysterious One</div>`,
   () => `<div class="big">Let we know ,<br>WHO ARE YOU ?</div>`,
   () => `<div class="sentence"> I'm <span class="field-box"><span class="tag">Name</span><input id="nameIn" placeholder="Pharma" autocomplete="off"></span> <span class="field-box"><span class="tag">Lastname</span><input id="lastIn" tag="lastname" placeholder="Challenge" autocomplete="off"></span> order <span class="field-box"><span class="tag">Code</span><input id="codeIn" tag="code" placeholder="000" autocomplete="off"></span>,<br> I solemnly swear that <br> I'm an incomparable potioneer.</div><p id="err" class="err" role="alert"></p><button class="btn" id="go">unfold!</button>`
+  () => `<div class="sentence"> I'm <input id="nameIn" placeholder="name" autocomplete="off"><input id="lastIn" placeholder="lastname" autocomplete="off"> order <input id="codeIn" placeholder="code" autocomplete="off">,<br> I solemnly swear that <br> I'm an incomparable potioneer.</div><p id="err" class="err" role="alert"></p><button class="btn" id="go">unfold!</button>`
 ];
 const msg = $("msg");
 
