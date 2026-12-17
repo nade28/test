@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pharma Challenge</title>
-<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Trirong:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Athiti:wght@400;600&display=swap" rel="stylesheet">
 <style>
-:root{--ink:#f2e6c9;--mute:#c9b88f;--gold:#c9a45c;--panel:rgba(36,24,40,.86);--pass:#c9efd6;--passbg:#2d4a39;--fail:#f6c8c0;--failbg:#582a2d;--wait:#f2dd9c;--waitbg:#5a4a20;--font:"IM Fell English","Trirong",serif}
+:root{--ink:#f2e6c9;--mute:#c9b88f;--gold:#c9a45c;--panel:rgba(36,24,40,.86);--pass:#c9efd6;--passbg:#2d4a39;--fail:#f6c8c0;--failbg:#582a2d;--wait:#f2dd9c;--waitbg:#5a4a20;--font:"IM Fell English","Athiti",sans-serif}
 *{box-sizing:border-box}
 html,body{margin:0;padding:0;min-height:100vh;}
 body{background:#000;color:var(--ink);font:17px/1.6 var(--font)}
@@ -66,12 +66,18 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offse
 .hint{position:absolute;left:0;right:0;bottom:4%;text-align:center;font-size:2.4cqw;font-style:italic;color:var(--mute);animation:pulse 2.4s infinite}
 @keyframes pulse{50%{opacity:.3}}
 .sentence{font-size:2.8cqw;line-height:1.7;cursor:default}
-.sentence input{font:inherit;color:var(--gold);background:transparent;border:0;border-bottom:1px solid var(--gold);border-radius:0;text-align:center;width:6ch;max-width:100%;padding:0 2px;outline:none}
-.sentence input::placeholder{color:rgba(201,164,92,.5);font-style:italic}
+.sentence input{font:inherit;color:var(--gold);background:transparent;border:0 ;border: radius 0;padding:.12em;text-align:center;width:6ch;max-width:100%;padding:0 2px;outline:none}
+.sentence #lastIn{width:8ch}
+.sentence #codeIn{width:4ch}
+.sentence input::placeholder{color:rgba(201,164,92,.5);font-style:italic;opacity:1}
 .err{margin:4px 0 0;min-height:1.4em;font-size:1.8cqw;color:#9e0000}
 .btn{margin-top:0px;font:italic 2.5cqw var(--font);color:var(--ink);background:rgba(201, 165, 92, 0);border:1px solid var(--gold);border-radius:15px;padding:.15em 0.8em;letter-spacing:.06em;cursor:pointer}
 .btn:hover{background:rgba(201, 165, 92, 0.132)}
 
+/* ===== กล่องครอบ input ===== */
+.field-box{position:relative;display:inline-flex;align-items:center;vertical-align:middle;border:1px solid rgba(214,185,138,.55);border-radius:6px;padding:0.1em 0.45em 0.15em;margin:0 0.15em;background:transparent}  
+/* ข้อความกำกับบนกรอบ */
+.field-box .tag{position:absolute;top:-1em;left:0.35em;padding:0 0.3em;font-size:0.85em;font-style:italic;letter-spacing:0.04em;color: #dac397}
 
 /* ===== พื้นที่ข้อมูลงาน (ใต้ภาพหน้าแรก) ===== */
 .info{
@@ -271,6 +277,7 @@ h2{
 
 /* ===== ข้อความ + ปุ่มลิงก์ไดรฟ์ ===== */
 .drive-wrap{text-align:center;margin:.4em 0 1em;--c:#9a4c32}
+.drive-text{margin:0 0 .5em;font-size:.6em;font-style:italic;color:#6b3a28}
 .drive-text{margin:0 0 .5em;font-size:.9em;font-style:italic;color:#6b3a28}
 .drive-btn{
   display:inline-block;padding:.15em 1.1em;font-style:italic;font-size:.9em;letter-spacing:.05em;
@@ -282,6 +289,8 @@ h2{
 @keyframes chSoft{from{opacity:0;transform:translateY(.15em)}to{opacity:1;transform:none}}
 .late.soft{animation:lateSoft .6s ease forwards}
 @keyframes lateSoft{from{opacity:0}to{opacity:1}}
+
+
 </style>
 </head>
 <body class="intro">
@@ -392,6 +401,12 @@ const $ = id => document.getElementById(id);
 const norm = s => String(s ?? "").trim().replace(/\s+/g, " ").toLowerCase();
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const has = v => { const t = String(v ?? "").trim(); return t !== "" && !t.startsWith("#"); };
+const fmt1 = v => {
+  const t = String(v ?? "").trim();
+  if (t === "" || t.startsWith("#")) return t;
+  const n = Number(t) ;
+  return Number.isNaN(n) ? t : n.toFixed(1);
+};
 
 /* ---------- โหลดข้อมูลชีต ---------- */
 let rows = [], ready = false, failed = "";
@@ -411,6 +426,7 @@ fetch(CSV_URL)
 const STEPS = [
   () => `<div class="big">Welcome, Mysterious One</div>`,
   () => `<div class="big">Let we know ,<br>WHO ARE YOU ?</div>`,
+  () => `<div class="sentence"> I'm <span class="field-box"><span class="tag">Name</span><input id="nameIn" placeholder="Pharma" autocomplete="off"></span> <span class="field-box"><span class="tag">Lastname</span><input id="lastIn" tag="lastname" placeholder="Challenge" autocomplete="off"></span> order <span class="field-box"><span class="tag">Code</span><input id="codeIn" tag="code" placeholder="000" autocomplete="off"></span>,<br> I solemnly swear that <br> I'm an incomparable potioneer.</div><p id="err" class="err" role="alert"></p><button class="btn" id="go">unfold!</button>`
   () => `<div class="sentence"> I'm <input id="nameIn" placeholder="name" autocomplete="off"><input id="lastIn" placeholder="lastname" autocomplete="off"> order <input id="codeIn" placeholder="code" autocomplete="off">,<br> I solemnly swear that <br> I'm an incomparable potioneer.</div><p id="err" class="err" role="alert"></p><button class="btn" id="go">unfold!</button>`
 ];
 const msg = $("msg");
@@ -518,7 +534,11 @@ function cell(row, key) {
   const v = row[key];
   if (!has(v)) return '<span class="none">Not found</span>';
   const n = Number(v);
-  return esc(String(isNaN(n) ? v : Math.round(n * 100) / 100));
+  if (isNaN(n)) return esc(String(v));
+
+  const isScorePct = /score|percentile/i.test(String(key));
+  const out = isScorePct ? n.toFixed(1) : String(Math.round(n* 100) / 100);
+  return esc(out);
 }
 
 function renderRounds(row) {
