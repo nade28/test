@@ -75,9 +75,9 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offse
 .btn:hover{background:rgba(201, 165, 92, 0.132)}
 
 /* ===== กล่องครอบ input ===== */
-.field-box{position:relative;display:inline-flex;align-items:center;vertical-align:middle;border:1px solid rgba(214,185,138,.55);border-radius:6px;padding:0.1em 0.45em 0.15em;margin:0 0.15em;background:transparent}  
+.field-box{display:inline-block;vertical-align:middle;min-width:0;border:1px solid rgba(214,185,138,.55);border-radius:6px;padding:0 0.45em 0.15em;margin:0 0.15em;background:transparent;text-align:left}
 /* ข้อความกำกับบนกรอบ */
-.field-box .tag{position:absolute;top:-1em;left:0.35em;padding:0 0.3em;font-size:0.85em;font-style:italic;letter-spacing:0.04em;color: #dac397}
+.field-box .tag{float:none;width:auto;text-align:left;margin:0 0 0 0.2em;padding:0 0.3em;font-size:0.55em;line-height:1;font-style:italic;letter-spacing:0.04em;color:#dac397}
 
 /* ===== พื้นที่ข้อมูลงาน (ใต้ภาพหน้าแรก) ===== */
 .info{
@@ -378,7 +378,7 @@ const COL = {
     { title: "Final",
       subjects: [
       ],
-       total: { score: "Score R4", pct: "Rank R4" }
+       total: { score: "Score R4", pct: "Rank R4", pctLabel: "Rank" }
     }
   ]
 }
@@ -424,7 +424,7 @@ fetch(CSV_URL)
 const STEPS = [
   () => `<div class="big">Welcome, Mysterious One</div>`,
   () => `<div class="big">Let we know ,<br>WHO ARE YOU ?</div>`,
-  () => `<div class="sentence"> I'm <span class="field-box"><span class="tag">Name</span><input id="nameIn" placeholder="Pharma" autocomplete="off"></span> <span class="field-box"><span class="tag">Lastname</span><input id="lastIn" tag="lastname" placeholder="Challenge" autocomplete="off"></span> order <span class="field-box"><span class="tag">Code</span><input id="codeIn" tag="code" placeholder="000" autocomplete="off"></span>,<br> I solemnly swear that <br> I'm an incomparable potioneer.</div><p id="err" class="err" role="alert"></p><button class="btn" id="go">unfold!</button>`, // <-- เติมจุลภาคตรงนี้ครับ
+  () => `<div class="sentence"> I'm <fieldset class="field-box"><legend class="tag">Name</legend><input id="nameIn" placeholder="Pharma" autocomplete="off"></fieldset> <fieldset class="field-box"><legend class="tag">Lastname</legend><input id="lastIn" tag="lastname" placeholder="Challenge" autocomplete="off"></fieldset> order <fieldset class="field-box"><legend class="tag">Code</legend><input id="codeIn" tag="code" placeholder="000" autocomplete="off"></fieldset>,<br> I solemnly swear that <br> I'm an incomparable potioneer.</div><p id="err" class="err" role="alert"></p><button class="btn" id="go">unfold!</button>`, // <-- เติมจุลภาคตรงนี้ครับ
   () => `<div class="sentence"> I'm <input id="nameIn" placeholder="name" autocomplete="off"><input id="lastIn" placeholder="lastname" autocomplete="off"> order <input id="codeIn" placeholder="code" autocomplete="off">,<br> I solemnly swear that <br> I'm an incomparable potioneer.</div><p id="err" class="err" role="alert"></p><button class="btn" id="go">unfold!</button>`
 ];
 const msg = $("msg");
@@ -540,7 +540,7 @@ function cell(row, key) {
 }
 
 function renderRounds(row) {
-  const list = COL.rounds.filter(r => r.total && has(row[r.total.pct]));
+  const list = COL.rounds.filter(r => r.total && has(row[r.total.score]));
   
   if (list.length === 0) {
     $("rounds").innerHTML = '<p style="text-align:center;" class="none">ไม่พบข้อมูลผลการแข่งขัน</p>';
@@ -558,7 +558,7 @@ function renderRounds(row) {
             ${r.subjects.map(s => `
               <tr><td>${s.name}</td><td>${cell(row, s.score)}</td></tr>`).join("")}
           </tbody>
-          ${r.total ? `<tfoot><tr><td>Total</td><td>${cell(row, r.total.score)}</td></tr><tr><td>Percentile</td><td>${cell(row, r.total.pct)}</td></tr></tfoot>` : ""}
+          ${r.total ? `<tfoot><tr><td>Total</td><td>${cell(row, r.total.score)}</td></tr>${r.total.pct ? `<tr><td>${r.total.pctLabel || "Percentile"}</td><td>${cell(row, r.total.pct)}</td></tr>` : ""}</tfoot>` : ""}
         </table>
         </div>
       `}).join("")}
