@@ -577,7 +577,7 @@ function render(p){
   const st = p[COL.status], v = norm(st);
   const cls = !has(st) ? "wait" : v.includes("ไม่") ? "fail" : (v.includes("ผ่าน") || v.includes("อันดับ")) ? "pass" : "wait";
   $("status").className = "status " + cls;
-  $("status").textContent = has(st) ? st : "ไม่พบข้อมูล";
+  $("status").textContent = has(st) ? st : "You Didn't Participate";
   $("who").innerHTML = "Name: " + esc(p[COL.user]) +"<br>Lastname:"+esc(p[COL.last])+ "<br>Code: " + esc(p[COL.id]);
   renderRounds(p);
   show("result");
