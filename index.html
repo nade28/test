@@ -224,6 +224,13 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offse
   line-height:1;
   text-align: center;
 }
+/* สี status ตามเหรียญ (แก้สีได้ที่นี่) */
+.status.gold{color:#c8960c}
+.status.silver{color:#8a9099}
+.status.bronze{color:#b4602f}
+.status.join{color:#7a4a28}      /* เข้าร่วม (น้ำตาล) */
+.status.notjoin{color:#5a3a2a}   /* ไม่เข้าร่วม (น้ำตาลเข้ม) */
+.score-label{font-size:.85em;opacity:.75;margin-left:.1em}
 .who{
   margin: 0 0 .25em;
   font-size: 1.05em;
@@ -259,6 +266,8 @@ h2{
 
 /* ===== หัวข้อ / เส้นกั้น ===== */
 .announce{margin:0;text-align:center;font-size:1.25em;font-style:italic;letter-spacing:.08em;color:#6b3a28}
+.announcesen[hidden]{display:none}
+.announcesen{margin:0;text-align:center;font-size:1em;font-style:italic;letter-spacing:.08em;color:#6b3a28}
 .divider{width:25%;height:0;margin:3px auto 8px;border:0;border-top:1.5px solid rgba(154, 95, 50, 0.7)}
 
 /* ===== กล่องชื่อรอบ + สีแยกรอบ ===== */
@@ -335,6 +344,7 @@ h2{
   <img class="logo2" src="logo2.png">
   <main>
     <p id="announce" class="announce">Exam Results Announcement</p>
+    <p id="announcesen" class="announcesen">You got the ... </p>
     <div id="status" class="status"></div>
     <hr class="divider">
     <p id="who" class="who"></p>
@@ -357,28 +367,28 @@ const COL = {
     { title: "Screening",
       subjects: [
       ],
-      total: { score: "Score R1" , pct: "Percentile R1" }
+      total: { score: "Score R1", scoreLabel: "/30", pct: "Percentile R1" }
     },
     { title: "Paper based",
       subjects: [
-        { name: "Chemistry", score: "Score R2 chem" },
-        { name: "Biology", score: "Score R2 bio" },
-        { name: "Physics", score: "Score R2 phy"},
-        { name: "Unseen", score: "Score R2 uns"},
+        { name: "Chemistry", score: "Score R2 chem", scoreLabel: "/35" },
+        { name: "Biology", score: "Score R2 bio", scoreLabel: "/35" },
+        { name: "Physics", score: "Score R2 phy", scoreLabel: "/5" },
+        { name: "Unseen", score: "Score R2 uns", scoreLabel: "/25" },
       ],
-      total: { score: "Score R2", pct: "Percentile R2" }
+      total: { score: "Score R2", scoreLabel: "/100", pct: "Percentile R2" }
     },
     { title: "Semi-final",
       subjects: [
-        { name: "Chemistry", score: "Score R3 chem" },
-        { name: "Biology", score: "Score R3 bio"},
+        { name: "Chemistry", score: "Score R3 chem", scoreLabel: "/15" },
+        { name: "Biology", score: "Score R3 bio", scoreLabel: "/15" },
       ],
-      total: { score: "Score R3" }
+      total: { score: "Score R3", scoreLabel: "/30" }
     },
     { title: "Final",
       subjects: [
       ],
-       total: { score: "Score R4", pct: "Rank R4", pctLabel: "Rank" }
+       total: { score: "Score R4", scoreLabel: "/100", pct: "Rank R4", pctLabel: "Rank" }
     }
   ]
 }
@@ -528,15 +538,16 @@ function check(){
   render(p);
 }
   
-function cell(row, key) {
+function cell(row, key, label) {
   const v = row[key];
   if (!has(v)) return '<span class="none">Not found</span>';
   const n = Number(v);
-  if (isNaN(n)) return esc(String(v));
+  const lab = label ? `<span class="score-label">${esc(label)}</span>` : "";
+  if (isNaN(n)) return esc(String(v)) + lab;
 
   const isScorePct = /score|percentile/i.test(String(key));
   const out = isScorePct ? n.toFixed(1) : String(Math.round(n* 100) / 100);
-  return esc(out);
+  return esc(out) + lab;
 }
 
 function renderRounds(row) {
@@ -556,9 +567,9 @@ function renderRounds(row) {
           <thead><tr><th>Subject</th><th>Score</th></tr></thead>
           <tbody>
             ${r.subjects.map(s => `
-              <tr><td>${s.name}</td><td>${cell(row, s.score)}</td></tr>`).join("")}
+              <tr><td>${s.name}</td><td>${cell(row, s.score, s.scoreLabel)}</td></tr>`).join("")}
           </tbody>
-          ${r.total ? `<tfoot><tr><td>Total</td><td>${cell(row, r.total.score)}</td></tr>${r.total.pct ? `<tr><td>${r.total.pctLabel || "Percentile"}</td><td>${cell(row, r.total.pct)}</td></tr>` : ""}</tfoot>` : ""}
+          ${r.total ? `<tfoot><tr><td>Total</td><td>${cell(row, r.total.score, r.total.scoreLabel)}</td></tr>${r.total.pct ? `<tr><td>${r.total.pctLabel || "Percentile"}</td><td>${cell(row, r.total.pct, r.total.pctLabel2)}</td></tr>` : ""}</tfoot>` : ""}
         </table>
         </div>
       `}).join("")}
@@ -575,8 +586,17 @@ function render(p){
   if (!an.dataset.t) an.dataset.t = an.textContent;
   an.textContent = an.dataset.t;
   const st = p[COL.status], v = norm(st);
-  const cls = !has(st) ? "wait" : v.includes("ไม่") ? "fail" : (v.includes("ผ่าน") || v.includes("อันดับ")) ? "pass" : "wait";
+  // ลำดับสำคัญ: "ไม่เข้าร่วม" ต้องเช็คก่อน "เข้าร่วม", "ทองแดง" ต้องเช็คก่อน "ทอง"
+  const cls = !has(st) ? "notjoin"
+    : /ไม่เข้าร่วม|ไม่ได้เข้าร่วม|not\s*particip|didn'?t/.test(v) ? "notjoin"
+    : /ทองแดง|bronze|copper/.test(v) ? "bronze"
+    : /เงิน|silver/.test(v) ? "silver"
+    : /ทอง|gold/.test(v) ? "gold"
+    : /เข้าร่วม|particip/.test(v) ? "join"
+    : "wait";
   $("status").className = "status " + cls;
+  // แสดง "You got the ..." เฉพาะเมื่อได้รับเหรียญ
+  $("announcesen").hidden = !["gold","silver","bronze"].includes(cls);
   $("status").textContent = has(st) ? st : "You Didn't Participate";
   $("who").innerHTML = "Name: " + esc(p[COL.user]) +"<br>Lastname:"+esc(p[COL.last])+ "<br>Code: " + esc(p[COL.id]);
   renderRounds(p);
